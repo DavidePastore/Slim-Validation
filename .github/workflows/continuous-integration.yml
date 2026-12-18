@@ -26,11 +26,22 @@ jobs:
       # Old PHPUnit and Slim 3 releases have security advisories, and the
       # patched ones need newer PHP than this branch supports. They are
       # dev-only, so allow them here and audit the runtime packages below.
+      # PHP < 7.2.5 gets Composer 2.2 LTS, which neither blocks nor audits.
       - name: Install dependencies
-        run: composer install --prefer-dist --no-progress --no-security-blocking
+        run: |
+          if composer install --help | grep -q -- --no-security-blocking; then
+            composer install --prefer-dist --no-progress --no-security-blocking
+          else
+            composer install --prefer-dist --no-progress
+          fi
 
       - name: Audit runtime dependencies
-        run: composer audit --no-dev
+        run: |
+          if composer list --raw | grep -q '^audit '; then
+            composer audit --no-dev
+          else
+            echo "composer audit is not available in this Composer version, skipping"
+          fi
 
       - name: PHP Unit tests
         run: |
