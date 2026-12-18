@@ -17,7 +17,7 @@
     "require-dev": {
         "slim/slim": "~3.0",
         "phpunit/phpunit": "^4.0",
-        "scrutinizer/ocular": "1.5.*"
+        "scrutinizer/ocular": "^1.9"
     },
     "autoload": {
         "psr-4": {

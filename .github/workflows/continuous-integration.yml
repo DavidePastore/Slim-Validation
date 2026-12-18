@@ -8,7 +8,7 @@ jobs:
     strategy:
       matrix:
         operating-system: [ubuntu-latest]
-        php-versions: ['5.6', '7.0', '7.1', '7.2', '7.3']
+        php-versions: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4']
     name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
     steps:
       - uses: actions/checkout@v2
@@ -16,20 +16,39 @@ jobs:
           fetch-depth: 0
       
       - name: Install PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@2.41.0
         with:
             php-version: ${{ matrix.php-versions }}
       
       - name: Check PHP Version
         run: php -v
 
+      # Old PHPUnit and Slim 3 releases have security advisories, and the
+      # patched ones need newer PHP than this branch supports. They are
+      # dev-only, so allow them here and audit the runtime packages below.
+      # PHP < 7.2.5 gets Composer 2.2 LTS, which neither blocks nor audits.
       - name: Install dependencies
-        run: composer install --prefer-dist --no-progress
+        run: |
+          if composer install --help | grep -q -- --no-security-blocking; then
+            composer install --prefer-dist --no-progress --no-security-blocking
+          else
+            composer install --prefer-dist --no-progress
+          fi
+
+      - name: Audit runtime dependencies
+        run: |
+          if composer list --raw | grep -q '^audit '; then
+            composer audit --no-dev
+          else
+            echo "composer audit is not available in this Composer version, skipping"
+          fi
 
       - name: PHP Unit tests
         run: |
          vendor/bin/phpunit --testsuite travis-ci
          vendor/bin/phpunit --coverage-text --coverage-clover=coverage.clover
       
+      # ocular 1.9 needs PHP 7; upload once, from the newest PHP job.
       - name: Upload code coverage data
+        if: matrix.php-versions == '7.4'
         run: php vendor/bin/ocular code-coverage:upload --format=php-clover coverage.clover
