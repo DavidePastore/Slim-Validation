@@ -98,7 +98,8 @@ class Validation
     {
         $this->errors = [];
         $params = $request->getParams();
-        $params = array_merge((array) $request->getAttribute('routeInfo')[2], $params);
+        $routeInfo = $request->getAttribute('routeInfo');
+        $params = array_merge((array) (isset($routeInfo[2]) ? $routeInfo[2] : []), $params);
         $this->validate($params, $this->validators);
 
         $request = $request->withAttribute($this->errors_name, $this->getErrors());
@@ -155,7 +156,7 @@ class Validation
             return $params;
         } else {
             $firstKey = array_shift($keys);
-            if ($this->isArrayLike($params) && array_key_exists($firstKey, $params)) {
+            if ($this->isArrayLike($params) && array_key_exists($firstKey, (array) $params)) {
                 $params = (array) $params;
                 $paramValue = $params[$firstKey];
 
