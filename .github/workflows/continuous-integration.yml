@@ -48,5 +48,7 @@ jobs:
          vendor/bin/phpunit --testsuite travis-ci
          vendor/bin/phpunit --coverage-text --coverage-clover=coverage.clover
       
+      # ocular 1.9 needs PHP 7; upload once, from the newest PHP job.
       - name: Upload code coverage data
+        if: matrix.php-versions == '7.4'
         run: php vendor/bin/ocular code-coverage:upload --format=php-clover coverage.clover
