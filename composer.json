@@ -14,7 +14,7 @@
         "psr/http-message": "^1.0",
         "respect/validation": "^1.1 >=1.1.23",
         "slim/http": "^1.1",
-        "slim/psr7": "^0.3|^1.6"
+        "slim/psr7": "^1.4.1"
     },
     "require-dev": {
         "slim/slim": "~4.0",
